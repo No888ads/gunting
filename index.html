@@ -10,27 +10,40 @@
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
+      background-color: #f1f5f9;
       color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
     }
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     .custom-scrollbar::-webkit-scrollbar-track {
-      background: #f1f5f9;
+      background: #0f172a;
       border-radius: 9999px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #334155;
       border-radius: 9999px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+      background: #475569;
     }
     @keyframes slideUp {
       from { opacity: 0; transform: translateY(10px); }
@@ -41,215 +54,171 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+  <!-- Simple Clean Top Bar -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-2xs">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
           </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight" id="headerAppTitle">Sistem AJK Gunting Rambut</h1>
-            <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 rounded-full border border-emerald-500/30" id="headerFeeBadge">RM 8.00 • QR / FPX / Kad / Pay</span>
-            <span id="cloudSyncBadge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate" id="headerAppTitle">AJK Gunting Rambut</h1>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200 whitespace-nowrap" id="headerFeeBadge">RM 8.00</span>
+            <span id="cloudSyncBadge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200 inline-flex items-center gap-1 whitespace-nowrap">
               <span id="cloudSyncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              <span id="cloudSyncText">Firebase Cloud Tersambung</span>
+              <span id="cloudSyncText" class="max-w-[110px] sm:max-w-none truncate">Live</span>
             </span>
           </div>
-          <p class="text-xs text-slate-400" id="headerSubtitle">Company Ismail Nasiruddin (Lelaki) • 71 Anggota</p>
+          <p class="text-[11px] text-slate-500 truncate" id="headerSubtitle">Company Ismail Nasiruddin (Lelaki)</p>
         </div>
       </div>
 
-      <!-- Mode Switcher -->
-      <div class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
-        <button type="button" id="navBtnMember" onclick="switchMainView('member')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-emerald-600 text-white shadow-sm">
+      <!-- Desktop Tabs -->
+      <div class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button type="button" id="navBtnMember" onclick="switchMainView('member')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-2xs">
           Portal Ahli
         </button>
-        <button type="button" id="navBtnHistory" onclick="switchMainView('history')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white">
+        <button type="button" id="navBtnHistory" onclick="switchMainView('history')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
           Sejarah Bayaran
         </button>
-        <button type="button" id="navBtnAdmin" onclick="switchMainView('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
+        <button type="button" id="navBtnAdmin" onclick="switchMainView('admin')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 flex items-center gap-1">
           <span>Panel AJK</span>
-          <span id="pendingVerifyBadge" class="hidden px-1.5 py-0.2 bg-amber-500 text-slate-950 font-bold rounded-full text-[10px]">0</span>
+          <span id="pendingVerifyBadge" class="hidden px-1.5 py-0.2 bg-amber-500 text-white font-bold rounded-full text-[10px]">0</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-4">
 
-    <!-- Biweekly Session Switcher Bar (Setiap 2 Minggu) -->
-    <section class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-xs">
-          2M
+    <!-- SIMPLE & EASY-TO-READ SUMMARY CARD -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
+      <!-- Week Selector Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-700" id="statActiveSessionLabel">Minggu Semasa:</span>
+          <span id="sessionLockBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">Dibuka</span>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Kitaran Potong Rambut (Setiap 2 Minggu)</span>
-            <span id="sessionLockBadge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-100 text-emerald-800">Sesi Semasa</span>
-          </div>
-          <p class="text-xs text-slate-500">Tukar minggu/sesi untuk menyemak rekod lepas atau mengurus kutipan minggu baharu.</p>
+        <div class="flex items-center gap-2">
+          <select id="activeSessionSelect" onchange="switchBiweeklySession(this.value)" class="w-full sm:w-auto px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          <button type="button" id="publicNewSessionBtn" onclick="openCreateNextBiweeklyModal()" class="hidden px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+            <span>+ Minggu / Sesi Baharu (+2 Minggu)</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="activeSessionSelect" onchange="switchBiweeklySession(this.value)" class="flex-1 sm:flex-initial min-w-[230px] px-3.5 py-2 rounded-xl border-2 border-slate-900 bg-slate-50 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-        <button type="button" id="publicNewSessionBtn" onclick="openCreateNextBiweeklyModal()" class="hidden px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold items-center gap-1.5 shrink-0 transition">
-          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>+ Minggu / Sesi Baharu (+2 Minggu)</span>
+      <!-- 3 Clear Numbers -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+          <span class="block text-[11px] font-semibold text-rose-700">Belum Bayar</span>
+          <strong class="block text-lg sm:text-2xl font-extrabold text-rose-600 tabular-nums mt-0.5" id="statUnpaidCount">0 Ahli</strong>
+          <span class="block text-[10px] text-rose-500 font-medium tabular-nums" id="statUnpaidAmount">RM 0.00</span>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+          <span class="block text-[11px] font-semibold text-emerald-700">Sudah Bayar</span>
+          <strong class="block text-lg sm:text-2xl font-extrabold text-emerald-600 tabular-nums mt-0.5" id="statPaidCount">0 Selesai</strong>
+          <span class="block text-[10px] text-emerald-600 font-medium tabular-nums" id="progressBarText">0 / 71</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="block text-[11px] font-semibold text-slate-600">Terkumpul</span>
+          <strong class="block text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums mt-0.5" id="statCollectedAmount">RM 0.00</strong>
+          <span class="block text-[10px] text-slate-500 font-medium tabular-nums" id="statTotalMembers">71 Ahli</span>
+        </div>
+      </div>
+
+      <!-- Hidden compatibility counters & simple thin progress bar -->
+      <div class="hidden">
+        <span id="statPendingCount">0 Resit</span>
+        <span id="statPendingAmount">RM 0.00</span>
+        <span id="bannerFeeText">RM 8.00</span>
+      </div>
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progressBarFill" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <!-- 2 Simple Action Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="openSelfReportModal()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xs transition flex items-center justify-center gap-2">
+          <span>✂️ Saya Dah Gunting — Bayar Sekarang</span>
         </button>
-      </div>
-    </section>
-
-    <!-- Top Summary Banner / KPI Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Jumlah Ahli Berdaftar</span>
-          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </span>
-        </div>
-        <p class="mt-2 text-2xl font-bold text-slate-900" id="statTotalMembers">0</p>
-        <p class="mt-0.5 text-xs text-slate-500" id="statActiveSessionLabel">Sesi Semasa</p>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-rose-600">Dah Gunting (Belum Bayar)</span>
-          <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </span>
-        </div>
-        <p class="mt-2 text-2xl font-bold text-rose-600" id="statUnpaidCount">0 Ahli</p>
-        <p class="mt-0.5 text-xs text-rose-500 font-medium" id="statUnpaidAmount">Tunggakan: RM 0.00</p>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-amber-700">Resit Diragui (Perlu Semak)</span>
-          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-          </span>
-        </div>
-        <p class="mt-2 text-2xl font-bold text-amber-600" id="statPendingCount">0 Resit</p>
-        <p class="mt-0.5 text-xs text-amber-600/80" id="statPendingAmount">Jumlah: RM 0.00</p>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-emerald-700">Selesai Bayar (Terkumpul)</span>
-          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </span>
-        </div>
-        <p class="mt-2 text-2xl font-bold text-emerald-600" id="statCollectedAmount">RM 0.00</p>
-        <p class="mt-0.5 text-xs text-emerald-600/80" id="statPaidCount">0 Bayaran Selesai</p>
+        <button type="button" onclick="copyUnpaidWhatsAppList()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+          <span>Salin Senarai Belum Bayar (WhatsApp)</span>
+        </button>
       </div>
     </section>
 
     <!-- ========================================== -->
     <!-- VIEW 1: PORTAL AHLI (SEMAK & BAYAR)        -->
     <!-- ========================================== -->
-    <section id="viewMember" class="space-y-6 animate-slide-up">
-      <!-- Quick Callout Banner for Members who just cut their hair -->
-      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div class="space-y-1.5">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
-            <span>✂️ Baru Selesai Gunting Rambut?</span>
-          </div>
-          <h2 class="text-lg sm:text-xl font-bold">Cari nama anda di bawah atau terus lapor & buat pembayaran</h2>
-          <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
-            Semua anggota dikehendaki menjelaskan bayaran <strong class="text-white" id="bannerFeeText">RM 8.00</strong> menerusi <strong>QR DuitNow, Online Banking (FPX), Kad Kredit/Debit, atau Apple Pay</strong>. Sistem dilengkapi <strong>Pengesahan Pintar (Auto-Verify)</strong> yang mengemaskini status bayaran secara automatik.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0 w-full md:w-auto">
-          <button type="button" onclick="openSelfReportModal()" class="w-full md:w-auto px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Saya Dah Gunting — Bayar Sekarang</span>
-          </button>
-        </div>
-      </div>
+    <section id="viewMember" class="space-y-4 animate-slide-up">
 
       <!-- Filter & Search Controls -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Senarai Status Gunting Rambut & Pembayaran Ahli</h3>
-            <p class="text-xs text-slate-500">Klik butang <strong>"Bayar Sekarang"</strong> pada nama anda jika anda telah selesai gunting rambut.</p>
+            <h3 class="text-base font-bold text-slate-900">Senarai Nama Anggota</h3>
+            <p class="text-xs text-slate-500">Cari nama anda dan tekan butang <strong>Bayar</strong> di sebelah kanan.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="copyUnpaidWhatsAppList()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
-              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-              </svg>
-              <span>Salin Senarai Belum Bayar (WhatsApp)</span>
-            </button>
-          </div>
+          <!-- 1-Tap Quick Status Filter Pills moved cleanly inline -->
+
+        <!-- 1-Tap Quick Status Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="pillFilterAll" onclick="setQuickStatusFilter('ALL')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition">
+            Semua (<span id="pillCountAll">71</span>)
+          </button>
+          <button type="button" id="pillFilterUnpaid" onclick="setQuickStatusFilter('UNPAID')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+            ⚠️ Belum Bayar (<span id="pillCountUnpaid">0</span>)
+          </button>
+          <button type="button" id="pillFilterPaid" onclick="setQuickStatusFilter('PAID')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+            ✅ Selesai Bayar (<span id="pillCountPaid">0</span>)
+          </button>
+        </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <!-- Search input -->
-          <div class="sm:col-span-5 relative">
+          <!-- Search input with clear button -->
+          <div class="sm:col-span-8 relative">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <input type="text" id="memberSearchInput" oninput="renderMemberList()" placeholder="Cari nama anggota atau No. Tentera (cth: 3018965)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+            <input type="text" id="memberSearchInput" oninput="renderMemberList()" placeholder="Cari nama anggota atau No. Tentera (cth: 3018965)..." class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+            <button type="button" id="clearMemberSearchBtn" onclick="clearMemberSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs flex items-center justify-center">✕</button>
           </div>
 
           <!-- Platoon / Group Filter -->
           <div class="sm:col-span-3">
-            <select id="memberGroupFilter" onchange="renderMemberList()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="ALL">Semua Platun / Unit</option>
-              <option value="Platun 1">Platun 1</option>
-              <option value="Platun 2">Platun 2</option>
-              <option value="Platun 3">Platun 3</option>
+            <select id="memberGroupFilter" onchange="renderMemberList()" class="hidden w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">Semua Unit</option>
             </select>
           </div>
 
           <!-- Status Filter -->
           <div class="sm:col-span-4">
-            <select id="memberStatusFilter" onchange="renderMemberList()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="ALL">Semua Status Ahli</option>
-              <option value="UNPAID">⚠️ Dah Gunting — Belum Bayar</option>
-              <option value="PENDING">⏳ Menunggu Pengesahan Resit</option>
+            <select id="memberStatusFilter" onchange="syncQuickPillsFromDropdown(); renderMemberList()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">Semua Status</option>
+              <option value="UNPAID">⚠️ Belum Bayar</option>
+              <option value="PENDING">⏳ Menunggu Semakan</option>
               <option value="PAID">✅ Selesai Bayar</option>
-              <option value="NOT_CUT">➖ Belum Gunting Sesi Ini</option>
+              <option value="NOT_CUT">➖ Belum Gunting</option>
             </select>
           </div>
         </div>
 
         <!-- Member Cards / Table Grid -->
-        <div id="memberListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1"></div>
+        <div id="memberListContainer" class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
       </div>
     </section>
 
     <!-- ========================================== -->
     <!-- VIEW 2: SEJARAH BAYARAN & RESIT AHLI       -->
     <!-- ========================================== -->
-    <section id="viewHistory" class="hidden space-y-5 animate-slide-up">
+    <section id="viewHistory" class="hidden space-y-5 animate-slide-up text-slate-900">
       <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -292,7 +261,7 @@
     <!-- ========================================== -->
     <!-- VIEW 3: PANEL AJK GUNTING RAMBUT (ADMIN)   -->
     <!-- ========================================== -->
-    <section id="viewAdmin" class="hidden space-y-6 animate-slide-up">
+    <section id="viewAdmin" class="hidden space-y-6 animate-slide-up text-slate-900">
 
       <!-- Admin Lock Screen (Shown until unlocked) -->
       <div id="adminLockCard" class="max-w-md mx-auto bg-white rounded-2xl p-6 border border-slate-200 shadow-sm text-center space-y-4 my-6">
@@ -698,6 +667,9 @@
                   <button type="button" onclick="connectAndSaveFirebaseConfig()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs transition">
                     🔗 Sambung &amp; Aktifkan Real-Time Sync
                   </button>
+                  <button type="button" onclick="exportFullBackupJSON()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                    💾 Muat Turun Sandaran (JSON)
+                  </button>
                   <span id="adminFirebaseStatusLabel" class="text-xs text-slate-500">Status: Menunggu URL Firebase</span>
                 </div>
               </div>
@@ -722,7 +694,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: PEMBAYARAN GUNTING RAMBUT (UNTUK AHLI)             -->
   <!-- ========================================================= -->
-  <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+  <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 text-slate-900">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col shadow-xl border border-slate-200 overflow-hidden animate-slide-up">
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 shrink-0 bg-white">
         <div>
@@ -853,13 +825,19 @@
               </div>
               <input type="file" id="payModalReceiptInput" accept="image/*" onchange="handleMemberReceiptUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500" />
               
-              <!-- Live Auto-Scanner Feedback Card -->
-              <div id="autoScanStatusBox" class="hidden p-3 rounded-xl border text-xs space-y-1.5 transition-all">
-                <div class="flex items-center justify-between">
+              <!-- Live Auto-Scanner Feedback Card with Progress Bar & Thumbnail -->
+              <div id="autoScanStatusBox" class="hidden p-3 rounded-xl border text-xs space-y-2 transition-all">
+                <div class="flex items-center justify-between gap-2">
                   <span class="font-bold" id="autoScanTitle">Mengimbas Resit...</span>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full" id="autoScanBadge">IMBASAN AI/OCR</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0" id="autoScanBadge">IMBASAN AI/OCR</span>
                 </div>
-                <p class="text-[11px] leading-relaxed" id="autoScanDetails"></p>
+                <div id="ocrProgressBarWrap" class="hidden w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="ocrProgressBarFill" class="h-full bg-emerald-500 transition-all duration-200" style="width: 10%"></div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <img id="payModalThumbPreview" src="" alt="Pratonton Resit" class="hidden w-14 h-16 object-cover rounded-lg border border-slate-200 bg-white shrink-0" />
+                  <p class="text-[11px] leading-relaxed flex-1" id="autoScanDetails"></p>
+                </div>
               </div>
 
               <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 flex items-center justify-between text-[11px]">
@@ -977,7 +955,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: DIGITAL RECEIPT VIEWER                             -->
   <!-- ========================================================= -->
-  <div id="receiptViewModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+  <div id="receiptViewModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 text-slate-900">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4 animate-slide-up" style="-webkit-overflow-scrolling: touch;">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
@@ -1020,7 +998,7 @@
   </div>
 
   <!-- MODAL: AJK DELETE PAYMENT HISTORY CONFIRMATION -->
-  <div id="deleteHistoryModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="deleteHistoryModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 text-slate-900">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-slide-up">
       <div class="flex items-center justify-between">
         <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase bg-rose-100 text-rose-800 rounded-full">Kuasa Khas AJK</span>
@@ -1046,7 +1024,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: CONFIRM NEW SESSION RESET                          -->
   <!-- ========================================================= -->
-  <div id="resetSessionModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="resetSessionModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 text-slate-900">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-slide-up">
       <div>
         <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Kitaran Setiap 2 Minggu</span>
@@ -1080,8 +1058,24 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <!-- Footer -->
-  <footer class="mt-auto border-t border-slate-200 bg-white py-4">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+    <!-- Mobile Bottom App Tab Bar (Native App Feel) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 flex items-center justify-around shadow-lg">
+    <button type="button" id="mobNavMember" onclick="switchMainView('member')" class="flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-emerald-400 font-bold text-[11px]">
+      <span class="text-base">✂️</span>
+      <span>Portal Ahli</span>
+    </button>
+    <button type="button" id="mobNavHistory" onclick="switchMainView('history')" class="flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-slate-400 font-medium text-[11px]">
+      <span class="text-base">🧾</span>
+      <span>Sejarah</span>
+    </button>
+    <button type="button" id="mobNavAdmin" onclick="switchMainView('admin')" class="flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-slate-400 font-medium text-[11px]">
+      <span class="text-base">🔐</span>
+      <span>Panel AJK</span>
+    </button>
+  </nav>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white pt-4 pb-20 sm:pb-4">
+    <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
       <span>Sistem Pengurusan AJK Gunting Rambut • Data disimpan secara automatik dalam pelayar</span>
       <span id="footerSessionInfo">Sesi Semasa: Sesi Pemeriksaan November 2026</span>
     </div>
@@ -1107,6 +1101,8 @@
 
     let firebaseAppInstance = null;
     let firebaseDbRef = null;
+    let firebaseReceiptsRef = null;
+    const receiptImageCache = {};
     let isApplyingRemoteUpdate = false;
     let hasLoadedInitialCloudSnapshot = false;
     let restPollTimer = null;
@@ -1402,7 +1398,14 @@
 
     function loadActiveSessionIntoCurrentView() {
       ensureMultiSessionStructure();
-      const activeSess = appState.sessions.find(s => s.id === appState.activeSessionId) || appState.sessions[0];
+      let activeSess = appState.sessions.find(s => s.id === appState.activeSessionId) || appState.sessions[0];
+      if (!appState.adminUnlocked && activeSess && activeSess.isLocked) {
+        const firstUnlocked = appState.sessions.find(s => !s.isLocked);
+        if (firstUnlocked) {
+          activeSess = firstUnlocked;
+          appState.activeSessionId = firstUnlocked.id;
+        }
+      }
       if (!activeSess) return;
       appState.settings.sessionTitle = activeSess.title;
       activeSess.payments = normalizeFirebaseArray(activeSess.payments);
@@ -1480,24 +1483,39 @@
       const pubBtn = document.getElementById('publicNewSessionBtn');
       if (pubBtn) {
         pubBtn.className = appState.adminUnlocked
-          ? 'px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition'
+          ? 'px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition'
           : 'hidden';
       }
 
-      sel.innerHTML = appState.sessions.map(s => {
-        const paidCount = countUniquePaidInSession(s);
-        const totalCount = (appState.members || []).length || 71;
-        const lockIcon = s.isLocked ? '🔒 [DIKUNCI AJK] ' : '🟢 ';
-        // Normal members cannot switch into a locked future session that has 0 payments
-        const disableForMember = (!appState.adminUnlocked && s.isLocked && paidCount === 0 && s.id !== appState.activeSessionId) ? 'disabled' : '';
-        return `<option value="${escapeHtml(s.id)}" ${disableForMember}>${lockIcon}${escapeHtml(s.title)} — (${paidCount}/${totalCount} Selesai)</option>`;
-      }).join('');
-      sel.value = appState.activeSessionId;
+      // If NOT logged in as AJK, COMPLETELY HIDE locked sessions so outsiders/members only see unlocked weeks!
+      const visibleSessions = appState.adminUnlocked
+        ? appState.sessions
+        : appState.sessions.filter(s => !s.isLocked);
+
+      if (visibleSessions.length === 0) {
+        sel.classList.add('hidden');
+      } else {
+        sel.classList.remove('hidden');
+        sel.innerHTML = visibleSessions.map(s => {
+          const paidCount = countUniquePaidInSession(s);
+          const totalCount = (appState.members || []).length || 71;
+          const prefix = appState.adminUnlocked ? (s.isLocked ? '🔒 [DIKUNCI AJK] ' : '🟢 ') : '🟢 ';
+          return `<option value="${escapeHtml(s.id)}">${prefix}${escapeHtml(s.title)} — (${paidCount}/${totalCount} Selesai)</option>`;
+        }).join('');
+        if (visibleSessions.some(s => s.id === appState.activeSessionId)) {
+          sel.value = appState.activeSessionId;
+        } else {
+          sel.value = visibleSessions[0].id;
+        }
+      }
 
       const activeSess = appState.sessions.find(s => s.id === appState.activeSessionId) || appState.sessions[0];
       const badge = document.getElementById('sessionLockBadge');
       if (badge && activeSess) {
-        if (activeSess.isLocked) {
+        if (!appState.adminUnlocked && visibleSessions.length === 0) {
+          badge.textContent = '🔒 Semua Minggu Ditutup Oleh AJK';
+          badge.className = 'px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+        } else if (activeSess.isLocked) {
           badge.textContent = '🔒 Minggu Dikunci Oleh AJK';
           badge.className = 'px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-200';
         } else {
@@ -1697,6 +1715,7 @@
       if (appState.adminUnlocked) {
         pushStateToFirebaseCloud();
       }
+      syncQuickPillsFromDropdown();
       applyPaymentChannelVisibility();
       updateHeaderAndKPIs();
       renderMemberList();
@@ -1723,12 +1742,31 @@
       return all;
     }
 
+    function stripHeavyImagesFromPayments(paymentsList) {
+      return normalizeFirebaseArray(paymentsList).map(p => {
+        if (!p) return p;
+        if (p.receiptDataUrl && p.id) {
+          receiptImageCache[p.id] = p.receiptDataUrl;
+        }
+        const copy = { ...p };
+        if (copy.receiptDataUrl) {
+          copy.hasReceiptImage = true;
+          delete copy.receiptDataUrl;
+        }
+        return copy;
+      });
+    }
+
     function getSharedCloudPayload() {
       syncCurrentViewIntoActiveSession();
+      const lightSessions = (appState.sessions || []).map(s => ({
+        ...s,
+        payments: stripHeavyImagesFromPayments(s.payments)
+      }));
       return {
         updatedAt: Date.now(),
         activeSessionId: appState.activeSessionId,
-        sessions: appState.sessions,
+        sessions: lightSessions,
         settings: {
           sessionTitle: appState.settings.sessionTitle,
           feeRate: appState.settings.feeRate,
@@ -1749,7 +1787,7 @@
           tngPaymentLink: appState.settings.tngPaymentLink || 'https://payment.tngdigital.com.my/sc/bDLozmnpBr'
         },
         members: appState.members || [],
-        payments: appState.payments || []
+        payments: stripHeavyImagesFromPayments(appState.payments)
       };
     }
 
@@ -1866,9 +1904,24 @@
       } finally {
         isApplyingRemoteUpdate = false;
       }
-      if (typeof didAutoMergeSplitSession !== 'undefined' && didAutoMergeSplitSession) {
+      // One-time automatic migration: move any legacy inline receipt images to egunting_receipts/ node so real-time sync becomes < 0.3s!
+      let hadLegacyInlineImages = false;
+      (appState.sessions || []).forEach(s => {
+        normalizeFirebaseArray(s.payments).forEach(p => {
+          if (p && p.id && p.receiptDataUrl) {
+            hadLegacyInlineImages = true;
+            receiptImageCache[p.id] = p.receiptDataUrl;
+            if (firebaseReceiptsRef) {
+              firebaseReceiptsRef.child(p.id).set(p.receiptDataUrl).catch(() => {});
+            }
+          }
+        });
+      });
+      if ((typeof didAutoMergeSplitSession !== 'undefined' && didAutoMergeSplitSession) || hadLegacyInlineImages) {
         pushStateToFirebaseCloud(true);
-        showToast('✅ Rekod bayaran Minggu 1 & Minggu 2 telah digabungkan secara automatik ke dalam satu senarai!');
+        if (typeof didAutoMergeSplitSession !== 'undefined' && didAutoMergeSplitSession) {
+          showToast('✅ Rekod bayaran Minggu 1 & Minggu 2 telah digabungkan secara automatik ke dalam satu senarai!');
+        }
       }
     }
 
@@ -1911,6 +1964,7 @@
             }, appName);
             const db = firebaseAppInstance.database();
             firebaseDbRef = db.ref('egunting_company_ismail_nasiruddin');
+            firebaseReceiptsRef = db.ref('egunting_receipts');
             firebaseDbRef.on('value', (snapshot) => {
               hasLoadedInitialCloudSnapshot = true;
               const val = snapshot.val();
@@ -1971,7 +2025,7 @@
       showToast('Kesemua 71 anggota & rekod bayaran berjaya dimuat naik ke Firebase Cloud!');
     }
 
-    function compressReceiptImage(dataUrl, maxWidth = 600) {
+    function compressReceiptImage(dataUrl, maxWidth = 420) {
       return new Promise((resolve) => {
         if (!dataUrl || dataUrl.startsWith('data:image/svg')) {
           resolve(dataUrl);
@@ -1985,7 +2039,7 @@
           canvas.height = Math.round((img.height || maxWidth) * scale);
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.65));
+          resolve(canvas.toDataURL('image/jpeg', 0.52));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -2145,6 +2199,22 @@
 
       document.getElementById('statCollectedAmount').textContent = formatRM(totalCollected);
       document.getElementById('statPaidCount').textContent = `${paidMembers.length} Bayaran Selesai`;
+
+      const totalMembersCount = appState.members.length || 71;
+      const pct = totalMembersCount > 0 ? Math.round((paidMembers.length / totalMembersCount) * 100) : 0;
+      const targetAmount = totalMembersCount * fee;
+      const pbText = document.getElementById('progressBarText');
+      const pbFill = document.getElementById('progressBarFill');
+      if (pbText) pbText.textContent = `${paidMembers.length} / ${totalMembersCount} Anggota (${pct}%) • Sasaran ${formatRM(targetAmount)}`;
+      if (pbFill) pbFill.style.width = `${pct}%`;
+
+
+      const pAll = document.getElementById('pillCountAll');
+      const pUnpaid = document.getElementById('pillCountUnpaid');
+      const pPaid = document.getElementById('pillCountPaid');
+      if (pAll) pAll.textContent = totalMembersCount;
+      if (pUnpaid) pUnpaid.textContent = unpaidMembers.length;
+      if (pPaid) pPaid.textContent = paidMembers.length;
       document.getElementById('footerSessionInfo').textContent = `Sesi Semasa: ${appState.settings.sessionTitle}`;
 
       const badge = document.getElementById('pendingVerifyBadge');
@@ -2162,15 +2232,58 @@
 
     function getStatusBadgeHtml(status) {
       if (status === 'UNPAID') {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200">⚠️ Dah Gunting • Belum Bayar</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">⚠️ Belum Bayar</span>`;
       }
       if (status === 'PENDING') {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">⏳ Menunggu Sahkan Resit</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⏳ Menunggu Semakan</span>`;
       }
       if (status === 'PAID') {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">✅ Selesai Bayar</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✅ Selesai Bayar</span>`;
       }
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">➖ Belum Gunting</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">➖ Belum Gunting</span>`;
+    }
+
+    function setQuickStatusFilter(statusVal) {
+      const sel = document.getElementById('memberStatusFilter');
+      if (sel) sel.value = statusVal;
+      syncQuickPillsFromDropdown();
+      renderMemberList();
+    }
+
+    function syncQuickPillsFromDropdown() {
+      const val = document.getElementById('memberStatusFilter')?.value || 'ALL';
+      const pAll = document.getElementById('pillFilterAll');
+      const pUnpaid = document.getElementById('pillFilterUnpaid');
+      const pPaid = document.getElementById('pillFilterPaid');
+      if (pAll) pAll.className = val === 'ALL'
+        ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition'
+        : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      if (pUnpaid) pUnpaid.className = val === 'UNPAID'
+        ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white transition'
+        : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition';
+      if (pPaid) pPaid.className = val === 'PAID'
+        ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white transition'
+        : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition';
+    }
+
+    function clearMemberSearch() {
+      const inp = document.getElementById('memberSearchInput');
+      if (inp) inp.value = '';
+      renderMemberList();
+    }
+
+    function exportFullBackupJSON() {
+      const payload = getSharedCloudPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Sandaran_eGunting_${getTodayDateStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Fail sandaran lengkap (.json) telah dimuat turun.');
     }
 
     function renderMemberList() {
@@ -2178,6 +2291,8 @@
       if (!container) return;
 
       const query = (document.getElementById('memberSearchInput')?.value || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('clearMemberSearchBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
       const groupFilter = document.getElementById('memberGroupFilter')?.value || 'ALL';
       const statusFilter = document.getElementById('memberStatusFilter')?.value || 'ALL';
       const fee = parseFloat(appState.settings.feeRate) || 10;
@@ -2208,57 +2323,53 @@
         const isUnpaid = m.status === 'UNPAID';
         const isNotCut = m.status === 'NOT_CUT';
         const isPaid = m.status === 'PAID';
-        const borderClass = isUnpaid
-          ? 'border-rose-300 bg-rose-50/30'
+        const avatarStyle = isUnpaid
+          ? 'bg-rose-50 text-rose-600 border-rose-200'
           : isPaid
-            ? 'border-emerald-200 bg-white'
-            : 'border-slate-200 bg-white';
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-slate-100 text-slate-600 border-slate-200';
 
         let actionButtonHtml = '';
         if (isUnpaid) {
           actionButtonHtml = `
-            <button type="button" onclick="openPaymentModalForMember('${m.id}')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5 shrink-0">
-              <span>Bayar Sekarang (${formatRM(fee)})</span>
+            <button type="button" onclick="openPaymentModalForMember('${m.id}')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-2xs transition whitespace-nowrap shrink-0">
+              Bayar ${formatRM(fee)}
             </button>
           `;
         } else if (isNotCut) {
           actionButtonHtml = `
-            <button type="button" onclick="openPaymentModalForMember('${m.id}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shrink-0">
-              ✂️ Lapor Dah Gunting & Bayar
+            <button type="button" onclick="openPaymentModalForMember('${m.id}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs whitespace-nowrap transition shrink-0">
+              Bayar
             </button>
           `;
         } else if (m.status === 'PENDING') {
           actionButtonHtml = `
-            <span class="text-xs font-semibold text-amber-700">Sedang Disemak AJK</span>
+            <span class="text-xs font-semibold text-amber-600 whitespace-nowrap">Menunggu Semakan</span>
           `;
         } else {
           actionButtonHtml = `
-            <button type="button" onclick="viewLatestReceiptForMember('${m.id}')" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold text-xs hover:bg-emerald-100 transition">
+            <button type="button" onclick="viewLatestReceiptForMember('${m.id}')" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 whitespace-nowrap transition shrink-0">
               Lihat Resit
             </button>
           `;
         }
 
         return `
-          <div class="p-4 rounded-2xl border ${borderClass} shadow-2xs flex flex-col justify-between gap-3 transition hover:shadow-sm">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">#${m.bil || m.id}</span><span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">No. Tentera: ${escapeHtml(m.code || m.id)}</span>
-                  <span class="text-xs font-medium text-slate-500">${escapeHtml(m.group === "Company Ismail Nasiruddin (Lelaki)" ? "" : m.group)}</span>
+          <div class="px-3.5 sm:px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-full border ${avatarStyle} flex items-center justify-center font-bold text-xs shrink-0 tabular-nums">
+                ${m.bil || m.id}
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(m.name)}</h4>
+                <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
+                  <span class="font-mono">${escapeHtml(m.code || m.id)}</span>
+                  <span>•</span>
+                  ${isPaid ? '<span class="text-emerald-600 font-semibold">✅ Sudah Bayar</span>' : isUnpaid ? '<span class="text-rose-600 font-semibold">Belum Bayar</span>' : '<span>Belum Gunting</span>'}
                 </div>
-                <h4 class="text-sm sm:text-base font-bold text-slate-900 mt-1">${escapeHtml(m.name)}</h4>
               </div>
-              ${getStatusBadgeHtml(m.status)}
             </div>
-
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-              <div class="text-xs text-slate-500">
-                <span>Tarikh Potong: <strong class="text-slate-700">${escapeHtml(m.lastCutDate || '-')}</strong></span>
-                ${m.note ? `<span class="block text-[11px] text-slate-400">${escapeHtml(m.note)}</span>` : ''}
-              </div>
-              ${actionButtonHtml}
-            </div>
+            <div class="shrink-0">${actionButtonHtml}</div>
           </div>
         `;
       }).join('');
@@ -2279,13 +2390,24 @@
       Object.keys(views).forEach(k => {
         if (k === view) {
           views[k].classList.remove('hidden');
-          btns[k].className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-emerald-600 text-white shadow-sm flex items-center gap-1.5';
+          btns[k].className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-2xs flex items-center gap-1';
         } else {
           views[k].classList.add('hidden');
-          btns[k].className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5';
+          btns[k].className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 flex items-center gap-1';
         }
       });
 
+      const mobMap = {
+        member: document.getElementById('mobNavMember'),
+        history: document.getElementById('mobNavHistory'),
+        admin: document.getElementById('mobNavAdmin')
+      };
+      Object.keys(mobMap).forEach(k => {
+        if (!mobMap[k]) return;
+        mobMap[k].className = k === view
+          ? 'flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-emerald-700 font-bold text-[11px] bg-emerald-50'
+          : 'flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-slate-500 font-medium text-[11px]';
+      });
       if (view === 'member') renderMemberList();
       if (view === 'history') renderHistoryList();
       if (view === 'admin') renderAdminView();
@@ -2896,6 +3018,17 @@
       titleEl.textContent = title;
       badgeEl.textContent = badgeText;
       detailsEl.innerHTML = detailsHtml;
+      const progWrap = document.getElementById('ocrProgressBarWrap');
+      if (progWrap) progWrap.classList.toggle('hidden', state !== 'scanning');
+      const thumbEl = document.getElementById('payModalThumbPreview');
+      if (thumbEl) {
+        if (appState.uploadedReceiptDataUrl && state === 'verified') {
+          thumbEl.src = appState.uploadedReceiptDataUrl;
+          thumbEl.classList.remove('hidden');
+        } else {
+          thumbEl.classList.add('hidden');
+        }
+      }
     }
 
     function preprocessImageForOCR(dataUrl) {
@@ -2960,7 +3093,17 @@
       if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
         try {
           const processedUrl = await preprocessImageForOCR(dataUrl);
-          const ocrPromise = window.Tesseract.recognize(processedUrl, 'eng');
+          const ocrPromise = window.Tesseract.recognize(processedUrl, 'eng', {
+            logger: (m) => {
+              if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                const pct = Math.max(10, Math.round(m.progress * 100));
+                const fill = document.getElementById('ocrProgressBarFill');
+                const wrap = document.getElementById('ocrProgressBarWrap');
+                if (wrap) wrap.classList.remove('hidden');
+                if (fill) fill.style.width = `${pct}%`;
+              }
+            }
+          });
           const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('OCR timeout')), 20000));
           const res = await Promise.race([ocrPromise, timeoutPromise]);
           ocrText = (res && res.data && res.data.text) ? res.data.text.toUpperCase() : '';
@@ -3198,8 +3341,18 @@
         safePersistLocalStorage(appState);
       } catch (e) {}
 
-      // Wait for Firebase Cloud write to finish before closing modal so refreshing the page never loses data!
-      await pushStateToFirebaseCloud(true);
+      // Store receipt image separately in egunting_receipts/ so main real-time sync stays super fast (~25 KB)!
+      if (newPaymentObj.receiptDataUrl) {
+        receiptImageCache[newPaymentId] = newPaymentObj.receiptDataUrl;
+      }
+      const uploadReceiptPromise = (firebaseReceiptsRef && newPaymentObj.receiptDataUrl)
+        ? firebaseReceiptsRef.child(newPaymentId).set(newPaymentObj.receiptDataUrl).catch(() => {})
+        : Promise.resolve();
+
+      await Promise.all([
+        pushStateToFirebaseCloud(true),
+        uploadReceiptPromise
+      ]);
 
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -3309,9 +3462,24 @@
 
       const imgWrap = document.getElementById('rvImagePreviewWrapper');
       const imgEl = document.getElementById('rvImageElement');
-      if (p.receiptDataUrl) {
-        imgEl.src = p.receiptDataUrl;
+      const cachedImg = p.receiptDataUrl || receiptImageCache[p.id] || '';
+      if (cachedImg) {
+        imgEl.src = cachedImg;
         imgWrap.classList.remove('hidden');
+      } else if (p.hasReceiptImage && firebaseReceiptsRef) {
+        imgEl.src = '';
+        imgWrap.classList.remove('hidden');
+        firebaseReceiptsRef.child(p.id).once('value').then((snap) => {
+          const val = snap.val();
+          if (val) {
+            receiptImageCache[p.id] = val;
+            imgEl.src = val;
+          } else {
+            imgWrap.classList.add('hidden');
+          }
+        }).catch(() => {
+          imgWrap.classList.add('hidden');
+        });
       } else {
         imgWrap.classList.add('hidden');
       }
@@ -3350,6 +3518,7 @@
       if (input === appState.settings.adminPin) {
         appState.adminUnlocked = true;
         document.getElementById('adminPinInput').value = '';
+        renderSessionDropdownUI();
         renderAdminView();
         showToast('Berjaya log masuk ke Panel AJK Gunting Rambut.');
       } else {
@@ -3359,6 +3528,10 @@
 
     function lockAdminSession() {
       appState.adminUnlocked = false;
+      loadActiveSessionIntoCurrentView();
+      updateHeaderAndKPIs();
+      renderMemberList();
+      renderHistoryList();
       renderAdminView();
       showToast('Panel AJK telah dikunci.');
     }
