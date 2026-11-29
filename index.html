@@ -1210,7 +1210,8 @@
 
     function safePersistLocalStorage(stateObj) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+        const sanitized = { ...stateObj, adminUnlocked: false };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
       } catch (quotaErr) {
         // iOS Safari 5MB localStorage quota reached due to 26+ base64 receipt images -> store lightweight metadata in localStorage while keeping full images in memory & Firebase!
         try {
@@ -1237,6 +1238,7 @@
           return {
             ...DEFAULT_STATE,
             ...parsed,
+            adminUnlocked: false,
             settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
           };
         }
@@ -3515,13 +3517,22 @@
 
     function verifyAdminPin() {
       const input = document.getElementById('adminPinInput').value.trim();
-      if (input === appState.settings.adminPin) {
+      if (!input) {
+        showToast('Sila masukkan Kata Laluan / PIN AJK.', 'error');
+        return;
+      }
+      if (input === String(appState.settings.adminPin || '')) {
         appState.adminUnlocked = true;
         document.getElementById('adminPinInput').value = '';
         renderSessionDropdownUI();
         renderAdminView();
-        showToast('Berjaya log masuk ke Panel AJK Gunting Rambut.');
+        if (input === '1234') {
+          showToast('Berjaya masuk. Peringatan: Sila tukar PIN lalai di tab Tetapan supaya orang luar tidak dapat meneka!', 'warning');
+        } else {
+          showToast('Berjaya log masuk ke Panel AJK Gunting Rambut.');
+        }
       } else {
+        appState.adminUnlocked = false;
         showToast('Kata laluan / PIN AJK tidak sah. Akses ditolak.', 'error');
       }
     }
